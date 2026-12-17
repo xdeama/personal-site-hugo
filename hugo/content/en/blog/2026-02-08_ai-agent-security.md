@@ -35,7 +35,7 @@ However, a technical conflict arises when using MCP: many MCP servers are distri
 
 ### But Gemini has a sandbox mode that runs the CLI inside a container
 Beyond the socket risk, this setup creates a significant "Trust Gap." 
-By configuring a containerized sandbox for the Gemini CLI, you are essentially trusting the NPM package—and by extension, Google — to respect that boundary. 
+By configuring a containerized sandbox for the Gemini CLI, you are essentially trusting the NPM package, and by extension Google, to respect that boundary. 
 You relinquish granular control over what the CLI actually executes, trusting that the software won't attempt to "jump out of its cage." 
 If the package itself is compromised or contains a supply-chain vulnerability, the software-level isolation of a container offers little resistance against an 
 actor determined to probe the host via the mounted socket.
@@ -54,7 +54,7 @@ A third approach utilizes a dedicated **Virtual Machine (VM)**. This shifts the 
 
 ### Conclusion
 
-Deciding where to run AI orchestration tools is a trade-off between setup speed and specific security requirements. Direct host installations and containers are convenient; a VM moves the boundary to the hardware level, which—depending on how each side is configured—is generally harder to cross than shared-kernel container isolation. No boundary is absolute (hypervisors have their own vulnerabilities), but it raises the bar while still letting you use the Model Context Protocol in a controlled environment.
+Deciding where to run AI orchestration tools is a trade-off between setup speed and specific security requirements. Direct host installations and containers are convenient; a VM moves the boundary to the hardware level, which—depending on how each side is configured—is generally harder to cross than shared-kernel container isolation. No boundary is absolute (hypervisors have their own vulnerabilities), but a VM raises the bar while still letting you use the Model Context Protocol in a controlled environment.
 
 ## Practical Example: Isolation with macOS & Lima
 
@@ -66,14 +66,14 @@ My project **[lima-ai-cli-sandbox](https://github.com/xdeama/lima-ai-cli-sandbox
 A key security factor of this setup is the deliberate restriction of file access by the user. In the `lima-gemini.yaml`, access to the host is explicitly limited:
 
 * Instead of sharing the entire user directory, only the specific project directory is mounted to `/tmp/repository`.
-* Sensitive host data (SSH keys, browser profiles, documents) are not addressable by the VM.
+* Sensitive host data (SSH keys, browser profiles, documents) are not reachable from the VM.
 * These configurations cannot be influenced by the Gemini CLI from within the VM.
 
 
 
 ### Identity and Kernel Isolation
 * **Independent Kernel:** The VM utilizes an independent kernel. Kernel-level exploit attempts remain trapped within the guest environment.
-* **Separate Key-Store:** The VM operates with its own SSH identities. A theft of keys within the VM does not compromise the productive keys of the host system.
+* **Separate Key-Store:** The VM operates with its own SSH identities. A theft of keys within the VM does not compromise the keys in use on the host system.
 
 ### Workflow and Integrity
 * **Ephemeral Instances:** The environment is designed to be immediately deleted (`limactl delete`) and recreated as needed.
